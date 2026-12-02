@@ -32,7 +32,7 @@ Core logic lives in a framework-agnostic package (parse/analyze/report) with a s
 - [x] 5. Implement staleness detector (age, unused tools, model/prompt mismatch) with tests
 - [x] 6. Implement cost attribution: join spend records to settings with tests
 - [x] 7. Implement snapshot store and rollback proposer with tests
-- [ ] 8. Build CLI: harnesswhy why / stale / rollback commands, tested via CLI runner
+- [x] 8. Build CLI: harnesswhy why / stale / rollback commands, tested via CLI runner
 - [ ] 9. Build local web UI: why-sheet view, staleness badges, rollback button, served by local server
 - [ ] 10. Add JSON export and CI-friendly exit codes
 - [ ] 11. Add sample harness fixture and end-to-end test over the full pipeline
