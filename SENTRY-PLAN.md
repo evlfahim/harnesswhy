@@ -36,4 +36,4 @@ Core logic lives in a framework-agnostic package (parse/analyze/report) with a s
 - [x] 9. Build local web UI: why-sheet view, staleness badges, rollback button, served by local server
 - [x] 10. Add JSON export and CI-friendly exit codes
 - [x] 11. Add sample harness fixture and end-to-end test over the full pipeline
-- [ ] 12. Write README: how to run locally, how to use CLI/web, how to wrap as a VS Code plugin (library + webview) or other harness
+- [x] 12. Write README: how to run locally, how to use CLI/web, how to wrap as a VS Code plugin (library + webview) or other harness
