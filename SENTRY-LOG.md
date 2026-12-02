@@ -1,0 +1,1 @@
+- 2026-12-02 16:55 Step 1 done: Scaffolded HarnessWhy: npm package (type: module, bin harnesswhy), TypeScript (NodeNext, strict, declarations), vitest, eslint flat config with typescript-eslint. Added src/index.ts (VERSION + harnessWhy), src/cli.ts stub, smoke test, vitest config. Build, tests (1 passing), and lint all pass. Committed skeleton (818ae25).
