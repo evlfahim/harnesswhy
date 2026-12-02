@@ -1,0 +1,75 @@
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { mkdtempSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { runCli } from "../src/cli.js";
+
+const VALID = {
+  model: { provider: "openai", name: "gpt-4o" },
+  tools: [{ name: "search", enabled: true, reason: "web lookup" }],
+  prompts: [{ id: "sys", text: "You are helpful." }],
+  permissions: [{ scope: "fs", action: "allow" }],
+  budgets: [{ period: "month", limit: 100, unit: "usd" }],
+  meta: { name: "test", lastChanged: new Date().toISOString() },
+};
+
+let dir: string;
+let cfgPath: string;
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "hw-cli-"));
+  cfgPath = join(dir, "harness.config.json");
+  writeFileSync(cfgPath, JSON.stringify(VALID));
+});
+
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+describe("harnesswhy CLI", () => {
+  it("why prints markdown why-sheet", async () => {
+    const r = await runCli(["why", "-f", cfgPath]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("Why-sheet");
+    expect(r.stdout).toContain("gpt-4o");
+  });
+
+  it("why --json outputs valid JSON", async () => {
+    const r = await runCli(["why", "-f", cfgPath, "--json"]);
+    expect(r.code).toBe(0);
+    const parsed = JSON.parse(r.stdout);
+    expect(parsed.entries.length).toBeGreaterThan(0);
+  });
+
+  it("stale exits 0 when fresh", async () => {
+    const r = await runCli(["stale", "-f", cfgPath]);
+    expect(r.code).toBe(0);
+  });
+
+  it("stale exits 2 when stale", async () => {
+    const stale = { ...VALID, meta: { ...VALID.meta, lastChanged: "2020-01-01T00:00:00Z" } };
+    writeFileSync(cfgPath, JSON.stringify(stale));
+    const r = await runCli(["stale", "-f", cfgPath]);
+    expect(r.code).toBe(2);
+    expect(r.stdout).toContain("age");
+  });
+
+  it("snapshot saves and rollback proposes", async () => {
+    const snapDir = join(dir, ".harnesswhy");
+    const r1 = await runCli(["snapshot", "-f", cfgPath, "--dir", snapDir, "--label", "v1"]);
+    expect(r1.code).toBe(0);
+    expect(existsSync(join(snapDir, "snapshots.json"))).toBe(true);
+    const r2 = await runCli(["rollback", "-f", cfgPath, "--dir", snapDir]);
+    expect(r2.code).toBe(0);
+    expect(r2.stdout).toContain("Rollback");
+  });
+
+  it("rollback exits 1 with no snapshots", async () => {
+    const r = await runCli(["rollback", "-f", cfgPath, "--dir", join(dir, "empty")]);
+    expect(r.code).toBe(1);
+  });
+
+  it("returns exit 1 when config missing", async () => {
+    const r = await runCli(["why", "-f", join(dir, "nope.json")]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("Cannot read");
+  });
+});
