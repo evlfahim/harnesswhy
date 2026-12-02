@@ -26,7 +26,7 @@ Core logic lives in a framework-agnostic package (parse/analyze/report) with a s
 
 ## Steps
 - [x] 1. Scaffold project: npm init, TypeScript, vitest, eslint; commit skeleton
-- [ ] 2. Define normalized config schema (model, tools, prompts, permissions, budgets) with zod validation
+- [x] 2. Define normalized config schema (model, tools, prompts, permissions, budgets) with zod validation
 - [ ] 3. Implement config parser for harness config files with unit tests
 - [ ] 4. Implement why-sheet generator: value -> reason -> evidence mapping with tests
 - [ ] 5. Implement staleness detector (age, unused tools, model/prompt mismatch) with tests
