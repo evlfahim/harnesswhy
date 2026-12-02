@@ -1,17 +1,32 @@
 # HarnessWhy
 
-A local-first **why-sheet** for AI harness configs. It reads a harness's model, tools, prompts, permissions and cost settings, explains *why each exists*, flags stale ones, and proposes a rollback — instead of dumping raw values.
+A local-first **why-sheet** for AI harness configs: it reads a harness's model, tools, prompts, permissions and cost settings, explains *why each exists*, flags stale ones, and proposes a rollback — instead of dumping raw values.
 
-- **Why-sheet**: one-page explanation per setting — value → reason → evidence (config source, last-changed date, linked issue/commit).
-- **Staleness detector**: flags settings untouched past a threshold, unused tools, and prompts that no longer match the model.
-- **Cost attribution**: maps token/tool spend back to the settings that caused it.
-- **Rollback proposer**: suggests the last known-good snapshot and a one-command revert.
+![HarnessWhy web UI (desktop)](docs/screenshots/desktop.png)
+
+![HarnessWhy web UI (mobile)](docs/screenshots/mobile.png)
+
+## Why it's better than the alternatives
+
+| Alternative | What it shows | What it misses |
+| --- | --- | --- |
+| Settings dumps | Raw values | Why each setting exists, and the evidence behind it |
+| Cost dashboards | Spend totals | Which setting drives the spend |
+| Config linters | Errors / invalid values | Staleness, unused tools, and rollback options |
+| HarnessWhy | Value → reason → evidence, staleness flags, cost attribution, rollback | — |
+
+## Features
+
+- **Why-sheet generator** — one-page explanation per setting: value → reason → evidence (config source, last-changed date, linked issue/commit).
+- **Staleness detector** — flags settings untouched past a threshold, unused tools, and prompts that no longer match the model.
+- **Cost attribution** — maps token/tool spend back to the settings that caused it.
+- **Rollback proposer** — suggests the last known-good snapshot and a one-command revert.
 - **Local web UI** (single-page) plus a **CLI** for CI, with JSON export.
 - **Snapshot history** stored locally (`.harnesswhy/`) so rollback is always possible.
 
 No paid services, no network calls — everything runs locally.
 
-## Install / build
+## Install / run
 
 ```sh
 npm install
@@ -28,12 +43,12 @@ The CLI is exposed as `harnesswhy` (via `dist/cli.js`). During development you c
 # Use the bundled sample harness
 node dist/cli.js why --file samples/harness.config.json
 node dist/cli.js stale --file samples/harness.config.json --max-age-days 30 --used-tools read_file,run_tests
-# The sample intentionally demonstrates staleness: it is old (lastChanged 2026-01-15),
-# has an unused legacy tool (legacy_search), and a prompt pinned to an old model (legacy-note).
 node dist/cli.js cost --file samples/harness.config.json --spend samples/spend.json
 node dist/cli.js export --file samples/harness.config.json --spend samples/spend.json
 node dist/cli.js serve --file samples/harness.config.json
 ```
+
+The sample intentionally demonstrates staleness: it is old (lastChanged 2026-01-15), has an unused legacy tool (`legacy_search`), and a prompt pinned to an old model (`legacy-note`).
 
 ## CLI
 
@@ -115,7 +130,7 @@ All functions are pure and synchronous except `parseConfigFile`/`findConfig` (as
 1. Add `harnesswhy` as a dependency of the extension.
 2. In the extension host, call the library (`parseConfigFile`, `generateWhySheet`, `detectStaleness`, `proposeRollback`, `buildFullReport`) against the workspace's harness config.
 3. Render the why-sheet in a **webview** (`vscode.window.createWebviewPanel`) — the HTML/CSS is a static single-page app, so you can either reuse the `src/web.ts` markup or embed the JSON report and render it in the webview's own HTML.
-4. Surface staleness badges and the rollback button as webview UI; wire the rollback button to a command that runs the revert (e.g. `git checkout` of the snapshot, or rewriting the config file from the snapshot).
+4. Surface staleness badges and the rollback button as webview UI; wire the rollback button to a command that runs the revert (e.g. rewriting the config file from the snapshot).
 
 ## Wrapping for other harnesses / CI
 
