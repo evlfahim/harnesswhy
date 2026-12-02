@@ -7,3 +7,4 @@ export function harnessWhy(): string {
   return "HarnessWhy";
 }
 export * from "./whysheet.js";
+export * from "./staleness.js";
