@@ -37,3 +37,7 @@ Core logic lives in a framework-agnostic package (parse/analyze/report) with a s
 - [x] 10. Add JSON export and CI-friendly exit codes
 - [x] 11. Add sample harness fixture and end-to-end test over the full pipeline
 - [x] 12. Write README: how to run locally, how to use CLI/web, how to wrap as a VS Code plugin (library + webview) or other harness
+- [ ] 13. Fix CLI serve: don't call process.exit immediately after runCli resolves for the serve command (keep the event loop alive) so the HTTP server actually serves
+- [ ] 14. Implement the revert command: add `--to <id>` to rollback (or a `revert` command) that rewrites the config from the snapshot, making the printed one-command revert executable
+- [ ] 15. Make `stale` exit 2 on any flags (including info-level) per the README table, and format cost totals as rounded currency instead of raw floats
+- [ ] 16. Improve error messages for missing config/spend files with friendly context, and add a stale/unused-tool example to the sample fixture so the sample demonstrates staleness
