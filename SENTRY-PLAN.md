@@ -25,7 +25,7 @@ TypeScript/Node (core as a library, CLI via commander, web UI as a static single
 Core logic lives in a framework-agnostic package (parse/analyze/report) with a stable JSON API; wrap as a VS Code extension by calling the library from the extension host and rendering the why-sheet in a webview, or as a CLI/CI step for other harnesses
 
 ## Steps
-- [ ] 1. Scaffold project: npm init, TypeScript, vitest, eslint; commit skeleton
+- [x] 1. Scaffold project: npm init, TypeScript, vitest, eslint; commit skeleton
 - [ ] 2. Define normalized config schema (model, tools, prompts, permissions, budgets) with zod validation
 - [ ] 3. Implement config parser for harness config files with unit tests
 - [ ] 4. Implement why-sheet generator: value -> reason -> evidence mapping with tests
