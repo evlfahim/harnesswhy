@@ -111,3 +111,17 @@ describe("harnesswhy cost/export", () => {
     expect(parsed.stale.stale).toBe(true);
   });
 });
+
+describe("serve command", () => {
+  it("returns a live server that serves HTTP", async () => {
+    const r = await runCli(["serve", "-f", cfgPath, "--port", "0"]);
+    expect(r.code).toBe(0);
+    expect(r.server).toBeDefined();
+    const addr = r.server!.address();
+    const port = typeof addr === "object" && addr ? addr.port : 0;
+    expect(port).toBeGreaterThan(0);
+    const res = await fetch(`http://127.0.0.1:${port}/api/why`);
+    expect(res.status).toBe(200);
+    await new Promise((r2) => r.server!.close(r2));
+  });
+});

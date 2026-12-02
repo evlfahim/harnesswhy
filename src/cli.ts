@@ -8,13 +8,18 @@ import { SnapshotStore, proposeRollback, renderRollbackMarkdown } from "./snapsh
 import { attributeCosts, renderCostAttributionMarkdown, type SpendRecord } from "./cost.js";
 import { buildFullReport } from "./report.js";
 import { readFile } from "node:fs/promises";
+import type { Server } from "node:http";
 import type { HarnessConfig } from "./schema.js";
 
 export interface CliResult {
   code: number;
   stdout: string;
   stderr: string;
+  /** Set when the command started a long-lived server (e.g. `serve`). */
+  server?: Server;
 }
+
+let activeServer: Server | undefined;
 
 async function loadConfig(file?: string): Promise<{ config: HarnessConfig; source: string }> {
   const path = file ?? (await findConfig());
@@ -131,7 +136,8 @@ function buildProgram(): Command {
     .option("--dir <path>", "Snapshot store directory")
     .action(async (opts: { file?: string; port?: number; host?: string; dir?: string }) => {
       const { serve } = await import("./web.js");
-      const { port } = await serve({ port: opts.port, host: opts.host, file: opts.file, snapshotDir: opts.dir });
+      const { server, port } = await serve({ port: opts.port, host: opts.host, file: opts.file, snapshotDir: opts.dir });
+      activeServer = server;
       console.log(`HarnessWhy web UI running at http://${opts.host}:${port}/`);
     });
 
@@ -157,6 +163,7 @@ export async function runCli(argv: string[]): Promise<CliResult> {
   const origLog = console.log;
   const origErr = console.error;
   const origExitCode = process.exitCode;
+  activeServer = undefined;
   console.log = (...args: unknown[]) => stdout.push(args.map(String).join(" "));
   console.error = (...args: unknown[]) => stderr.push(args.map(String).join(" "));
   process.exitCode = undefined;
@@ -164,17 +171,17 @@ export async function runCli(argv: string[]): Promise<CliResult> {
     const program = buildProgram();
     program.exitOverride();
     await program.parseAsync(["node", "harnesswhy", ...argv]);
-    return { code: process.exitCode ?? 0, stdout: stdout.join("\n"), stderr: stderr.join("\n") };
+    return { code: process.exitCode ?? 0, stdout: stdout.join("\n"), stderr: stderr.join("\n"), server: activeServer };
   } catch (err: unknown) {
     const e = err as { code?: string; exitCode?: number; message?: string };
     if (e && (e.code === "commander.helpDisplayed" || e.code === "commander.version")) {
-      return { code: 0, stdout: stdout.join("\n"), stderr: stderr.join("\n") };
+      return { code: 0, stdout: stdout.join("\n"), stderr: stderr.join("\n"), server: activeServer };
     }
     if (e && (e.code === "commander.unknownOption" || e.code === "commander.unknownCommand" || e.code === "commander.missingArgument")) {
-      return { code: 2, stdout: stdout.join("\n"), stderr: stderr.join("\n") || (e.message ?? String(err)) };
+      return { code: 2, stdout: stdout.join("\n"), stderr: stderr.join("\n") || (e.message ?? String(err)), server: activeServer };
     }
     const msg = err instanceof Error ? err.message : String(err);
-    return { code: 1, stdout: stdout.join("\n"), stderr: stderr.join("\n") || msg };
+    return { code: 1, stdout: stdout.join("\n"), stderr: stderr.join("\n") || msg, server: activeServer };
   } finally {
     console.log = origLog;
     console.error = origErr;
@@ -189,6 +196,13 @@ if (isMain) {
   runCli(process.argv.slice(2)).then((r) => {
     if (r.stdout) process.stdout.write(r.stdout + "\n");
     if (r.stderr) process.stderr.write(r.stderr + "\n");
+    if (r.server) {
+      // Keep the event loop alive so the HTTP server keeps serving.
+      const shutdown = () => { r.server!.close(); process.exit(r.code); };
+      process.on("SIGINT", shutdown);
+      process.on("SIGTERM", shutdown);
+      return;
+    }
     process.exit(r.code);
   });
 }
