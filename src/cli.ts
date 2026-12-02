@@ -30,6 +30,26 @@ async function loadConfig(file?: string): Promise<{ config: HarnessConfig; sourc
   return { config: parsed.config, source: parsed.source };
 }
 
+
+async function loadSpendFile(file: string): Promise<SpendRecord[]> {
+  let raw: string;
+  try {
+    raw = await readFile(file, "utf8");
+  } catch (err) {
+    throw new Error(`Cannot read spend file ${file}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`Invalid JSON in spend file ${file}: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
+  }
+  if (!Array.isArray(parsed)) {
+    throw new Error(`Spend file ${file} must contain a JSON array of spend records.`);
+  }
+  return parsed as SpendRecord[];
+}
+
 function buildProgram(): Command {
   const program = new Command();
   program.name("harnesswhy").description("Local-first why-sheet for AI harness configs").version(VERSION);
@@ -103,9 +123,7 @@ function buildProgram(): Command {
     .option("--json", "Output JSON instead of markdown")
     .action(async (opts: { file?: string; spend: string; json?: boolean }) => {
       const { config } = await loadConfig(opts.file);
-      const raw = await readFile(opts.spend, "utf8");
-      const records = JSON.parse(raw) as SpendRecord[];
-      if (!Array.isArray(records)) throw new Error("Spend file must contain a JSON array of spend records.");
+      const records = await loadSpendFile(opts.spend);
       const attr = attributeCosts(config, records);
       if (opts.json) console.log(JSON.stringify(attr, null, 2));
       else console.log(renderCostAttributionMarkdown(attr));
@@ -125,10 +143,7 @@ function buildProgram(): Command {
       const { config } = await loadConfig(opts.file);
       let spend: SpendRecord[] | undefined;
       if (opts.spend) {
-        const raw = await readFile(opts.spend, "utf8");
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) throw new Error("Spend file must contain a JSON array of spend records.");
-        spend = parsed as SpendRecord[];
+        spend = await loadSpendFile(opts.spend);
       }
       const store = new SnapshotStore(opts.dir ? { dir: opts.dir } : {});
       const report = buildFullReport(config, {

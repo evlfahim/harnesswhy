@@ -97,6 +97,21 @@ describe("harnesswhy cost/export", () => {
     expect(parsed.budgets[0].over).toBe(true);
   });
 
+  it("cost reports friendly error for missing spend file", async () => {
+    const r = await runCli(["cost", "-f", cfgPath, "--spend", join(dir, "nope.json")]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("Cannot read spend file");
+    expect(r.stderr).toContain("nope.json");
+  });
+
+  it("export reports friendly error for invalid spend JSON", async () => {
+    const spendPath = join(dir, "bad.json");
+    writeFileSync(spendPath, "not json");
+    const r = await runCli(["export", "-f", cfgPath, "--spend", spendPath]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("Invalid JSON in spend file");
+  });
+
   it("export emits full JSON report", async () => {
     const r = await runCli(["export", "-f", cfgPath]);
     expect(r.code).toBe(0);

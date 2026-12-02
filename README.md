@@ -27,7 +27,9 @@ The CLI is exposed as `harnesswhy` (via `dist/cli.js`). During development you c
 ```sh
 # Use the bundled sample harness
 node dist/cli.js why --file samples/harness.config.json
-node dist/cli.js stale --file samples/harness.config.json
+node dist/cli.js stale --file samples/harness.config.json --max-age-days 30 --used-tools read_file,run_tests
+# The sample intentionally demonstrates staleness: it is old (lastChanged 2026-01-15),
+# has an unused legacy tool (legacy_search), and a prompt pinned to an old model (legacy-note).
 node dist/cli.js cost --file samples/harness.config.json --spend samples/spend.json
 node dist/cli.js export --file samples/harness.config.json --spend samples/spend.json
 node dist/cli.js serve --file samples/harness.config.json

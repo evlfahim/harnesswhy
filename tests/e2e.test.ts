@@ -22,8 +22,8 @@ describe("end-to-end pipeline over sample fixture", () => {
   it("parses the sample config", async () => {
     const { config, source } = await parseConfigFile(SAMPLE);
     expect(config.model.name).toBe("claude-sonnet-4-5");
-    expect(config.tools).toHaveLength(3);
-    expect(config.prompts).toHaveLength(2);
+    expect(config.tools).toHaveLength(4);
+    expect(config.prompts).toHaveLength(3);
     expect(config.permissions).toHaveLength(3);
     expect(config.budgets).toHaveLength(1);
     expect(source).toBe(SAMPLE);
@@ -46,6 +46,8 @@ describe("end-to-end pipeline over sample fixture", () => {
     expect(report.stale).toBe(true);
     expect(report.flags.some((f) => f.kind === "age")).toBe(true);
     expect(report.flags.some((f) => f.kind === "unused-tool" && f.id === "tool:web_search")).toBe(true);
+    expect(report.flags.some((f) => f.kind === "unused-tool" && f.id === "tool:legacy_search")).toBe(true);
+    expect(report.flags.some((f) => f.kind === "model-prompt-mismatch" && f.id === "prompt:legacy-note")).toBe(true);
   });
 
   it("attributes sample spend to settings", async () => {
