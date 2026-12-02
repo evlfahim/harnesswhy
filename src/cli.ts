@@ -5,6 +5,9 @@ import { parseConfigFile, findConfig, ConfigParseError } from "./parser.js";
 import { generateWhySheet, renderWhySheetMarkdown } from "./whysheet.js";
 import { detectStaleness, renderStalenessMarkdown } from "./staleness.js";
 import { SnapshotStore, proposeRollback, renderRollbackMarkdown } from "./snapshot.js";
+import { attributeCosts, renderCostAttributionMarkdown, type SpendRecord } from "./cost.js";
+import { buildFullReport } from "./report.js";
+import { readFile } from "node:fs/promises";
 import type { HarnessConfig } from "./schema.js";
 
 export interface CliResult {
@@ -70,6 +73,53 @@ function buildProgram(): Command {
       if (opts.json) console.log(JSON.stringify(proposal, null, 2));
       else console.log(renderRollbackMarkdown(proposal));
       process.exitCode = proposal ? (proposal.alreadyCurrent ? 0 : 0) : 1;
+    });
+
+  program
+    .command("cost")
+    .description("Attribute spend to settings")
+    .option("-f, --file <path>", "Path to harness config file")
+    .requiredOption("--spend <path>", "Path to JSON file with spend records (array)")
+    .option("--json", "Output JSON instead of markdown")
+    .action(async (opts: { file?: string; spend: string; json?: boolean }) => {
+      const { config } = await loadConfig(opts.file);
+      const raw = await readFile(opts.spend, "utf8");
+      const records = JSON.parse(raw) as SpendRecord[];
+      if (!Array.isArray(records)) throw new Error("Spend file must contain a JSON array of spend records.");
+      const attr = attributeCosts(config, records);
+      if (opts.json) console.log(JSON.stringify(attr, null, 2));
+      else console.log(renderCostAttributionMarkdown(attr));
+      const over = attr.budgets.some((b) => b.over);
+      process.exitCode = over ? 2 : 0;
+    });
+
+  program
+    .command("export")
+    .description("Export the full report (why + stale + rollback + cost) as JSON")
+    .option("-f, --file <path>", "Path to harness config file")
+    .option("--spend <path>", "Path to JSON file with spend records (optional)")
+    .option("--dir <path>", "Snapshot store directory")
+    .option("--max-age-days <n>", "Max age in days before flagging", (v) => parseInt(v, 10))
+    .option("--used-tools <names>", "Comma-separated list of tools observed as used")
+    .action(async (opts: { file?: string; spend?: string; dir?: string; maxAgeDays?: number; usedTools?: string }) => {
+      const { config } = await loadConfig(opts.file);
+      let spend: SpendRecord[] | undefined;
+      if (opts.spend) {
+        const raw = await readFile(opts.spend, "utf8");
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error("Spend file must contain a JSON array of spend records.");
+        spend = parsed as SpendRecord[];
+      }
+      const store = new SnapshotStore(opts.dir ? { dir: opts.dir } : {});
+      const report = buildFullReport(config, {
+        version: VERSION,
+        maxAgeDays: opts.maxAgeDays,
+        usedTools: opts.usedTools ? opts.usedTools.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
+        spend,
+        store,
+      });
+      console.log(JSON.stringify(report, null, 2));
+      process.exitCode = report.stale.stale ? 2 : 0;
     });
 
   program

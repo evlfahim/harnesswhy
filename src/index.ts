@@ -11,3 +11,4 @@ export * from "./staleness.js";
 export * from "./cost.js";
 export * from "./snapshot.js";
 export * from "./web.js";
+export * from "./report.js";

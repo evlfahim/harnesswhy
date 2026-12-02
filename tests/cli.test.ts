@@ -73,3 +73,41 @@ describe("harnesswhy CLI", () => {
     expect(r.stderr).toContain("Cannot read");
   });
 });
+
+describe("harnesswhy cost/export", () => {
+  it("cost attributes spend and exits 0 under budget", async () => {
+    const spendPath = join(dir, "spend.json");
+    writeFileSync(spendPath, JSON.stringify([{ date: "2026-01-01", amount: 10, tokens: 100, tool: "search" }]));
+    const r = await runCli(["cost", "-f", cfgPath, "--spend", spendPath]);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("Cost");
+  });
+
+  it("cost exits 2 when over budget", async () => {
+    const spendPath = join(dir, "spend.json");
+    writeFileSync(spendPath, JSON.stringify([{ date: "2026-01-01", amount: 500 }]));
+    const r = await runCli(["cost", "-f", cfgPath, "--spend", spendPath, "--json"]);
+    expect(r.code).toBe(2);
+    const parsed = JSON.parse(r.stdout);
+    expect(parsed.budgets[0].over).toBe(true);
+  });
+
+  it("export emits full JSON report", async () => {
+    const r = await runCli(["export", "-f", cfgPath]);
+    expect(r.code).toBe(0);
+    const parsed = JSON.parse(r.stdout);
+    expect(parsed.tool).toBe("harnesswhy");
+    expect(parsed.why.entries.length).toBeGreaterThan(0);
+    expect(parsed.stale.stale).toBe(false);
+    expect(parsed.rollback).toBeNull();
+  });
+
+  it("export exits 2 when stale", async () => {
+    const stale = { ...VALID, meta: { ...VALID.meta, lastChanged: "2020-01-01T00:00:00Z" } };
+    writeFileSync(cfgPath, JSON.stringify(stale));
+    const r = await runCli(["export", "-f", cfgPath]);
+    expect(r.code).toBe(2);
+    const parsed = JSON.parse(r.stdout);
+    expect(parsed.stale.stale).toBe(true);
+  });
+});
