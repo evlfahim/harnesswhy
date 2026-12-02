@@ -87,7 +87,7 @@ export function detectStaleness(config: HarnessConfig, opts: StalenessOptions = 
   const infos = flags.filter((f) => f.severity === "info").length;
   return {
     generatedAt: now.toISOString(),
-    stale: warnings > 0,
+    stale: flags.length > 0,
     flags,
     summary: { total: flags.length, warnings, infos },
   };

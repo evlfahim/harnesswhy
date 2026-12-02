@@ -52,6 +52,11 @@ describe("harnesswhy CLI", () => {
     expect(r.stdout).toContain("age");
   });
 
+  it("stale exits 2 on info-level flags only", async () => {
+    const r = await runCli(["stale", "-f", cfgPath, "--used-tools", "other"]);
+    expect(r.code).toBe(2);
+  });
+
   it("snapshot saves and rollback proposes", async () => {
     const snapDir = join(dir, ".harnesswhy");
     const r1 = await runCli(["snapshot", "-f", cfgPath, "--dir", snapDir, "--label", "v1"]);

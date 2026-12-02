@@ -44,6 +44,14 @@ describe("detectStaleness", () => {
     expect(r.stale).toBe(false);
   });
 
+  it("marks stale when only info-level flags exist", () => {
+    const fresh = { ...base, prompts: [{ id: "sys", role: "system" as const, text: "x", model: "gpt-4o" }] };
+    const r = detectStaleness(fresh, { now: new Date("2026-01-02"), usedTools: ["search"] });
+    expect(r.flags.length).toBeGreaterThan(0);
+    expect(r.flags.every((f) => f.severity === "info")).toBe(true);
+    expect(r.stale).toBe(true);
+  });
+
   it("renders markdown", () => {
     const r = detectStaleness(base, { now: new Date("2026-06-01"), usedTools: ["search"] });
     const md = renderStalenessMarkdown(r);

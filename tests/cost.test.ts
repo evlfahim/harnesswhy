@@ -60,6 +60,13 @@ describe("attributeCosts", () => {
     expect(a.model.share).toBe(0);
   });
 
+  it("formats totals as rounded currency", () => {
+    const a = attributeCosts(config, [{ date: "2026-12-01", amount: 13.700000000000001, tokens: 1, requests: 1 }]);
+    const md = renderCostAttributionMarkdown(a);
+    expect(md).toContain("$13.70");
+    expect(md).not.toContain("13.700000000000001");
+  });
+
   it("renders markdown", () => {
     const md = renderCostAttributionMarkdown(attributeCosts(config, records));
     expect(md).toContain("Cost attribution");

@@ -40,6 +40,10 @@ export interface CostAttribution {
   budgets: BudgetAttribution[];
 }
 
+export function formatUsd(n: number): string {
+  return `$${(Math.round(n * 100) / 100).toFixed(2)}`;
+}
+
 function emptyAttr(id: string, name: string): SettingAttribution {
   return { id, name, amount: 0, tokens: 0, requests: 0, share: 0 };
 }
@@ -108,22 +112,22 @@ export function attributeCosts(config: HarnessConfig, records: SpendRecord[], no
 
 export function renderCostAttributionMarkdown(attr: CostAttribution): string {
   const lines = ["# Cost attribution", "", `Generated ${attr.generatedAt}`, ""];
-  lines.push(`Total: $${attr.totals.amount.toFixed(2)} · ${attr.totals.tokens} tokens · ${attr.totals.requests} requests (${attr.totals.records} records)`, "");
-  lines.push(`## Model — ${attr.model.name}`, `- $${attr.model.amount.toFixed(2)} (${(attr.model.share * 100).toFixed(1)}%) · ${attr.model.tokens} tokens · ${attr.model.requests} requests`, "");
+  lines.push(`Total: ${formatUsd(attr.totals.amount)} · ${attr.totals.tokens} tokens · ${attr.totals.requests} requests (${attr.totals.records} records)`, "");
+  lines.push(`## Model — ${attr.model.name}`, `- ${formatUsd(attr.model.amount)} (${(attr.model.share * 100).toFixed(1)}%) · ${attr.model.tokens} tokens · ${attr.model.requests} requests`, "");
   if (attr.tools.length) {
     lines.push("## Tools");
-    for (const t of attr.tools) lines.push(`- ${t.name}: $${t.amount.toFixed(2)} · ${t.tokens} tokens · ${t.requests} requests`);
+    for (const t of attr.tools) lines.push(`- ${t.name}: ${formatUsd(t.amount)} · ${t.tokens} tokens · ${t.requests} requests`);
     lines.push("");
   }
   if (attr.prompts.length) {
     lines.push("## Prompts");
-    for (const p of attr.prompts) lines.push(`- ${p.name}: $${p.amount.toFixed(2)} · ${p.tokens} tokens · ${p.requests} requests`);
+    for (const p of attr.prompts) lines.push(`- ${p.name}: ${formatUsd(p.amount)} · ${p.tokens} tokens · ${p.requests} requests`);
     lines.push("");
   }
   if (attr.budgets.length) {
     lines.push("## Budgets");
     for (const b of attr.budgets) {
-      lines.push(`- ${b.period} ${b.unit}: ${b.spent} / ${b.limit} (${(b.utilization * 100).toFixed(1)}%)${b.over ? " — OVER LIMIT" : ""}`);
+      lines.push(`- ${b.period} ${b.unit}: ${b.unit === "usd" ? formatUsd(b.spent) : b.spent} / ${b.unit === "usd" ? formatUsd(b.limit) : b.limit} (${(b.utilization * 100).toFixed(1)}%)${b.over ? " — OVER LIMIT" : ""}`);
     }
     lines.push("");
   }
