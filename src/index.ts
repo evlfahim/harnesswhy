@@ -8,3 +8,4 @@ export function harnessWhy(): string {
 }
 export * from "./whysheet.js";
 export * from "./staleness.js";
+export * from "./cost.js";
