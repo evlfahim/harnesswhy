@@ -1,0 +1,5 @@
+[
+  { "date": "2026-11-20", "amount": 4.20, "tokens": 820000, "requests": 12, "model": "anthropic/claude-sonnet-4-5", "tool": "read_file" },
+  { "date": "2026-11-28", "amount": 6.10, "tokens": 1100000, "requests": 18, "model": "anthropic/claude-sonnet-4-5", "tool": "run_tests" },
+  { "date": "2026-12-01", "amount": 3.40, "tokens": 640000, "requests": 9, "model": "anthropic/claude-sonnet-4-5", "tool": "web_search" }
+]

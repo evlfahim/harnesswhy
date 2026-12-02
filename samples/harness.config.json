@@ -1,0 +1,31 @@
+{
+  "version": "1.0.0",
+  "model": {
+    "provider": "anthropic",
+    "name": "claude-sonnet-4-5",
+    "maxTokens": 8192,
+    "temperature": 0.2
+  },
+  "tools": [
+    { "name": "read_file", "description": "Read a file from the repo", "enabled": true, "reason": "Core context gathering for code review" },
+    { "name": "run_tests", "description": "Run the test suite", "enabled": true, "reason": "Verify changes before merge" },
+    { "name": "web_search", "description": "Search the web", "enabled": true, "reason": "Look up library docs" }
+  ],
+  "prompts": [
+    { "id": "system", "role": "system", "text": "You are a careful code reviewer.", "model": "claude-sonnet-4-5", "reason": "Keeps review tone consistent" },
+    { "id": "review-checklist", "role": "system", "text": "Check correctness, tests, and security.", "reason": "Structured review output" }
+  ],
+  "permissions": [
+    { "scope": "repo:read", "action": "allow", "reason": "Need to read source files" },
+    { "scope": "shell:test", "action": "allow", "reason": "Run tests to verify changes" },
+    { "scope": "network:write", "action": "deny", "reason": "No outbound writes without approval" }
+  ],
+  "budgets": [
+    { "period": "month", "limit": 50, "unit": "usd", "reason": "Cap monthly spend for the review harness" }
+  ],
+  "meta": {
+    "name": "code-review-harness",
+    "description": "Sample harness config for HarnessWhy",
+    "lastChanged": "2026-09-15"
+  }
+}
