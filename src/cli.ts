@@ -73,6 +73,19 @@ function buildProgram(): Command {
     });
 
   program
+    .command("serve")
+    .description("Serve the local web UI")
+    .option("-f, --file <path>", "Path to harness config file")
+    .option("--port <n>", "Port to listen on", (v) => parseInt(v, 10), 0)
+    .option("--host <host>", "Host to bind", "127.0.0.1")
+    .option("--dir <path>", "Snapshot store directory")
+    .action(async (opts: { file?: string; port?: number; host?: string; dir?: string }) => {
+      const { serve } = await import("./web.js");
+      const { port } = await serve({ port: opts.port, host: opts.host, file: opts.file, snapshotDir: opts.dir });
+      console.log(`HarnessWhy web UI running at http://${opts.host}:${port}/`);
+    });
+
+  program
     .command("snapshot")
     .description("Save the current config as a snapshot")
     .option("-f, --file <path>", "Path to harness config file")

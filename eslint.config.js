@@ -7,7 +7,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ["src/**/*.ts", "tests/**/*.ts"],
-    languageOptions: { parserOptions: { projectService: { allowDefaultProject: ["tests/*.ts", "vitest.config.ts"] } } },
+    languageOptions: { parserOptions: { projectService: { allowDefaultProject: ["tests/*.ts", "vitest.config.ts"], maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 20 } } },
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }]
     }
