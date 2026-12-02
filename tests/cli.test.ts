@@ -125,3 +125,26 @@ describe("serve command", () => {
     await new Promise((r2) => r.server!.close(r2));
   });
 });
+
+describe("rollback --to", () => {
+  it("reverts the config file to the snapshot", async () => {
+    const snapDir = join(dir, ".harnesswhy");
+    await runCli(["snapshot", "-f", cfgPath, "--dir", snapDir, "--label", "v1"]);
+    // mutate config
+    const mutated = { ...VALID, model: { provider: "openai", name: "gpt-4o-mini" } };
+    writeFileSync(cfgPath, JSON.stringify(mutated));
+    const list = await runCli(["rollback", "-f", cfgPath, "--dir", snapDir, "--json"]);
+    const proposal = JSON.parse(list.stdout);
+    const r = await runCli(["rollback", "--to", proposal.snapshot.id, "-f", cfgPath, "--dir", snapDir]);
+    expect(r.code).toBe(0);
+    const { readFileSync } = await import("node:fs");
+    const afterCfg = JSON.parse(readFileSync(cfgPath, "utf8"));
+    expect(afterCfg.model.name).toBe("gpt-4o");
+  });
+
+  it("exits 1 when snapshot id is unknown", async () => {
+    const r = await runCli(["rollback", "--to", "snap-nope", "-f", cfgPath, "--dir", join(dir, "empty")]);
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("Snapshot not found");
+  });
+});

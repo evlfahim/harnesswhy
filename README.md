@@ -39,7 +39,7 @@ node dist/cli.js serve --file samples/harness.config.json
 harnesswhy why       [-f <config>] [--json]                 # why-sheet (markdown or JSON)
 harnesswhy stale     [-f <config>] [--max-age-days N] [--used-tools a,b] [--json]
 harnesswhy cost      [-f <config>] --spend <file> [--json]
-harnesswhy rollback  [-f <config>] [--dir <dir>] [--max-age-days N] [--json]
+harnesswhy rollback  [-f <config>] [--dir <dir>] [--max-age-days N] [--json] [--to <id>]
 harnesswhy snapshot  [-f <config>] [--dir <dir>] [--label <label>]
 harnesswhy export    [-f <config>] [--spend <file>] [--dir <dir>] [--max-age-days N] [--used-tools a,b]
 harnesswhy serve     [-f <config>] [--port N] [--host H] [--dir <dir>]
@@ -54,7 +54,7 @@ Config discovery: if `--file` is omitted, HarnessWhy looks for `harness.config.j
 | `stale` | nothing stale | — | stale flags found |
 | `cost` | within budget | — | over budget |
 | `export` | fresh | — | stale flags found |
-| `rollback` | proposal made (or already current) | no snapshots available | — |
+| `rollback` | proposal made (or already current); with `--to <id>`, config file is rewritten from the snapshot | no snapshots available / unknown `--to` id | — |
 
 ## Web UI
 

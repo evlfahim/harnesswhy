@@ -7,7 +7,7 @@ import { detectStaleness, renderStalenessMarkdown } from "./staleness.js";
 import { SnapshotStore, proposeRollback, renderRollbackMarkdown } from "./snapshot.js";
 import { attributeCosts, renderCostAttributionMarkdown, type SpendRecord } from "./cost.js";
 import { buildFullReport } from "./report.js";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import type { Server } from "node:http";
 import type { HarnessConfig } from "./schema.js";
 
@@ -71,13 +71,28 @@ function buildProgram(): Command {
     .option("--dir <path>", "Snapshot store directory")
     .option("--max-age-days <n>", "Only consider snapshots younger than N days", (v) => parseInt(v, 10))
     .option("--json", "Output JSON instead of markdown")
-    .action(async (opts: { file?: string; dir?: string; maxAgeDays?: number; json?: boolean }) => {
-      const { config } = await loadConfig(opts.file);
+    .option("--to <id>", "Revert the config file to the given snapshot id")
+    .action(async (opts: { file?: string; dir?: string; maxAgeDays?: number; json?: boolean; to?: string }) => {
+      const { config, source } = await loadConfig(opts.file);
       const store = new SnapshotStore(opts.dir ? { dir: opts.dir } : {});
+      if (opts.to) {
+        const snap = store.get(opts.to);
+        if (!snap) {
+          console.error(`Snapshot not found: ${opts.to}`);
+          process.exitCode = 1;
+          return;
+        }
+        const reverted = { ...snap.config, meta: { ...snap.config.meta, source } };
+        await writeFile(source, JSON.stringify(reverted, null, 2) + "\n", "utf8");
+        if (opts.json) console.log(JSON.stringify({ reverted: true, snapshot: snap.id, file: source }, null, 2));
+        else console.log(`Reverted ${source} to snapshot ${snap.id} (${snap.createdAt}).`);
+        process.exitCode = 0;
+        return;
+      }
       const proposal = proposeRollback(store, { current: config, maxAgeDays: opts.maxAgeDays });
       if (opts.json) console.log(JSON.stringify(proposal, null, 2));
       else console.log(renderRollbackMarkdown(proposal));
-      process.exitCode = proposal ? (proposal.alreadyCurrent ? 0 : 0) : 1;
+      process.exitCode = proposal ? 0 : 1;
     });
 
   program
