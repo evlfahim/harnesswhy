@@ -6,3 +6,4 @@ export * from "./parser.js";
 export function harnessWhy(): string {
   return "HarnessWhy";
 }
+export * from "./whysheet.js";
