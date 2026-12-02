@@ -30,7 +30,7 @@ Core logic lives in a framework-agnostic package (parse/analyze/report) with a s
 - [x] 3. Implement config parser for harness config files with unit tests
 - [x] 4. Implement why-sheet generator: value -> reason -> evidence mapping with tests
 - [x] 5. Implement staleness detector (age, unused tools, model/prompt mismatch) with tests
-- [ ] 6. Implement cost attribution: join spend records to settings with tests
+- [x] 6. Implement cost attribution: join spend records to settings with tests
 - [ ] 7. Implement snapshot store and rollback proposer with tests
 - [ ] 8. Build CLI: harnesswhy why / stale / rollback commands, tested via CLI runner
 - [ ] 9. Build local web UI: why-sheet view, staleness badges, rollback button, served by local server
